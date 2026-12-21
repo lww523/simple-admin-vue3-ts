@@ -1,71 +1,90 @@
-# Simple Admin Vue 3
+# Simple Admin
 
-基于 Vue 3 和 TypeScript 的后台管理前端，提供系统管理页面、动态菜单路由和按钮权限控制。使用 Element Plus 构建界面，通过 Pinia 管理登录状态、菜单和页签。
+基于 Vue 3、TypeScript 和 Spring Boot 的后台管理项目。前端提供管理页面、动态菜单和页签，后端提供用户、角色、菜单等接口，并集成 MyBatis-Plus、Redis 和 XXL-JOB 执行器。
 
 ## 功能
 
-- 登录、个人资料与登录状态管理
-- 用户、角色、菜单、部门、岗位管理
-- 字典、配置、定时任务和文件管理页面
-- 根据后端菜单动态注册路由，支持侧边栏与页签缓存
-- 根据权限标识控制按钮显示
-- 文件预览与表格相关功能
-
-## 模块介绍
-
-### 系统管理
-
-用户、角色、菜单、部门和岗位页面用于维护后台的基础管理信息。字典和配置页面用于维护系统使用的公共数据。任务和文件页面提供相应的管理入口，具体数据与操作由后端接口提供。
-
-### 动态路由与权限
-
-登录后，路由守卫请求当前用户的菜单树，将可访问的页面注册到 Vue Router。目录用于生成侧边栏，页面节点对应视图组件，按钮节点的权限标识用于控制操作按钮是否显示。
-
-前端权限控制主要改善界面体验。后端仍需对每次请求校验身份和操作权限。
-
-### 布局与页签
-
-公共布局包含侧边栏和页签区域。Pinia 保存访问过的页面及路由参数，支持固定页签和关闭页签。菜单配置中的缓存选项用于控制页面缓存。
-
-### 接口与文件
-
-Axios 请求封装集中处理接口调用，业务接口按模块放在 src/api/ 下。文件模块通过 FormData 上传文件，下载接口以 Blob 接收响应。开发环境的代理配置位于 vue.config.js。
+- 登录认证和个人资料管理，使用 JWT 传递登录凭证
+- 用户、角色、菜单、部门和岗位管理
+- 字典、系统配置、定时任务和文件管理
+- 根据用户菜单动态注册前端路由，按权限标识显示操作按钮
+- 后端校验接口权限，前端布局支持菜单和页签缓存
+- 文件上传、下载与预览，任务通过 XXL-JOB 调度
 
 ## 技术栈
 
-Vue 3、TypeScript、Vue Router 4、Pinia、Element Plus、Axios、Vue CLI。
+前端使用 Vue 3、TypeScript、Vue Router、Pinia、Element Plus、Axios 和 Vue CLI。
 
-## 启动
+后端使用 Java 8、Spring Boot 2.7、MyBatis-Plus、动态数据源、MySQL 8、Redis、JWT 和 XXL-JOB 2.3.0。
 
-需要 Node.js 和 npm。在项目根目录执行
+## 目录
+
+```text
+src/                     前端源码
+  api/                   接口封装
+  layout/                布局、菜单和页签
+  router/                路由与导航守卫
+  stores/                Pinia 状态
+  types/                 类型定义
+  views/                 管理页面
+public/                  前端静态资源
+backend/
+  pom.xml                Maven 配置
+  src/main/java/         后端源码
+  src/main/resources/    后端配置
+sql/
+  kuang_jia.sql          业务数据库初始化
+  xxl_job.sql            XXL-JOB 初始化脚本
+  third-party/           第三方许可证与声明
+```
+
+## 本地启动
+
+准备 Node.js、npm、JDK 8、Maven、MySQL 8 和 Redis。定时任务需要单独启动 XXL-JOB 2.3.0 调度中心，可从 [XXL-JOB 官方仓库](https://github.com/xuxueli/xxl-job/tree/2.3.0) 获取。
+
+### 1. 初始化数据库
+
+在 MySQL 中创建 `kuang_jia`，选中该库后执行 `sql/kuang_jia.sql`。执行 `sql/xxl_job.sql` 初始化调度库。脚本包含建表语句，业务脚本会删除同名表，请使用空库。
+
+业务脚本提供本地演示账号 `admin`，密码为 `Admin123!`。部署前请更改密码并限制数据库访问。
+
+### 2. 启动后端
+
+在 PowerShell 设置环境变量。将数据库账号和密码替换为本机配置。JWT 密钥使用随机生成的 Base64 值。
+
+```powershell
+$env:DB_USERNAME = "root"
+$env:DB_PASSWORD = "你的数据库密码"
+$env:XXL_DB_USERNAME = "root"
+$env:XXL_DB_PASSWORD = "你的数据库密码"
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+$env:JWT_SECRET_BASE64 = [Convert]::ToBase64String($bytes)
+cd backend
+mvn spring-boot:run
+```
+
+默认后端端口为 8080。数据库连接、Redis、上传目录和调度中心地址可通过 `backend/src/main/resources/application.yml` 中的环境变量调整。调度中心默认地址为 `http://127.0.0.1:8088/xxl-job-admin`，请与实际部署地址保持一致。使用调度中心时需注册执行器并配置任务。
+
+### 3. 启动前端
+
+在项目根目录运行
 
 ```bash
 npm ci
 npm run serve
 ```
 
-开发服务器默认使用 8081 端口。按终端输出的地址访问。
-
-项目依赖配套后端接口。开发环境通过 vue.config.js 将 /api 代理到 http://localhost:8080 并去掉 /api 前缀，/uploads 代理时保留路径。请根据后端地址调整代理配置。没有后端时登录和业务数据接口无法正常使用。
-
-## 构建
+开发服务器默认使用 8081 端口。`vue.config.js` 将 `/api` 和 `/uploads` 代理到后端 8080 端口。生产部署时需配置对应的反向代理。
 
 ```bash
 npm run build
 ```
 
-构建产物输出到 dist/。
+前端构建产物位于 `dist/`。后端可在 `backend` 目录使用 `mvn package` 打包。
 
-## 目录
+## 第三方组件
 
-```text
-src/
-  api/          接口请求
-  layout/       布局、菜单和页签
-  router/       静态与动态路由
-  stores/       Pinia 状态
-  types/        TypeScript 类型
-  utils/        工具函数
-  views/        页面
-public/         静态入口资源
-```
+XXL-JOB 及其初始化脚本来自 [XXL-JOB 2.3.0](https://github.com/xuxueli/xxl-job/tree/2.3.0)，遵循 GPL-3.0。许可证和声明保存在 `sql/third-party/`。其他依赖遵循各自许可证。

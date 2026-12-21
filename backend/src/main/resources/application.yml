@@ -1,0 +1,47 @@
+server:
+  port: ${SERVER_PORT:8080}
+app:
+  upload-dir: ${UPLOAD_DIR:./uploads/}
+spring:
+  datasource:
+    dynamic:
+      primary: master
+      strict: false
+      datasource:
+        master:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/kuang_jia?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+          username: ${DB_USERNAME:root}
+          password: ${DB_PASSWORD}
+        xxl_job:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: ${XXL_DB_URL:jdbc:mysql://127.0.0.1:3306/xxl_job?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+          username: ${XXL_DB_USERNAME:root}
+          password: ${XXL_DB_PASSWORD}
+  redis:
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+xxl:
+  job:
+    admin:
+      addresses: ${XXL_JOB_ADMIN_URL:http://127.0.0.1:8088/xxl-job-admin}
+    accessToken: ${XXL_JOB_ACCESS_TOKEN:}
+    executor:
+      appname: ${XXL_JOB_APPNAME:admin-executor}
+      address: ${XXL_JOB_ADDRESS:}
+      ip: ${XXL_JOB_IP:}
+      port: ${XXL_JOB_PORT:9999}
+      logpath: ${XXL_JOB_LOG_PATH:./logs/xxl-job}
+      logretentiondays: 30
