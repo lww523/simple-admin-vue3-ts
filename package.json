@@ -1,0 +1,28 @@
+{
+  "name": "admin-frontend-vue3",
+  "version": "1.0.0",
+  "private": true,
+  "description": "简易后台管理框架前端（Vue3 + Element Plus + Pinia）",
+  "scripts": {
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "axios": "^1.7.9",
+    "docx-preview": "^0.4.1",
+    "element-plus": "^2.7.0",
+    "jszip": "^3.10.2",
+    "pinia": "^2.1.7",
+    "vue": "^3.4.21",
+    "vue-router": "^4.3.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@vue/cli-plugin-babel": "^5.0.8",
+    "@vue/cli-plugin-typescript": "^5.0.9",
+    "@vue/cli-service": "~5.0.8",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^2.2.10"
+  }
+}
